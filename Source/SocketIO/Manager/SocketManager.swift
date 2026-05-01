@@ -324,16 +324,24 @@ open class SocketManager : NSObject, SocketManagerSpec, SocketParsable, SocketDa
     /// Called when the engine errors.
     ///
     /// - parameter reason: The reason the engine errored.
-    open func engineDidError(reason: String) {
+    /// - parameter error:  The underlying NSError if available, otherwise nil. Forked
+    ///                     addition (v15.2.0-ptr) — appended to the emitted data array
+    ///                     as data[1] so `on("error")` handlers can read the real
+    ///                     domain/code without parsing the localised string.
+    open func engineDidError(reason: String, error: NSError?) {
         handleQueue.async {
-            self._engineDidError(reason: reason)
+            self._engineDidError(reason: reason, error: error)
         }
     }
 
-    private func _engineDidError(reason: String) {
+    private func _engineDidError(reason: String, error: NSError?) {
         DefaultSocketLogger.Logger.error("\(reason)", type: SocketManager.logType)
 
-        emitAll(clientEvent: .error, data: [reason])
+        var data: [Any] = [reason]
+        if let error = error {
+            data.append(error)
+        }
+        emitAll(clientEvent: .error, data: data)
     }
 
     /// Called when the engine opens.

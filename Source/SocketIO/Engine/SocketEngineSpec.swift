@@ -103,7 +103,12 @@ import Starscream
     func connect()
 
     /// Called when an error happens during execution. Causes a disconnection.
-    func didError(reason: String)
+    ///
+    /// - parameter reason: The reason for the error.
+    /// - parameter error:  The underlying error if available, otherwise nil. Forked
+    ///                     addition (v15.2.0-ptr) — propagated up to the client as an
+    ///                     NSError so original domain/code is preserved.
+    func didError(reason: String, error: Error?)
 
     /// Disconnects from the server.
     ///

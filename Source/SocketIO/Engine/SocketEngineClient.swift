@@ -32,7 +32,12 @@ import Foundation
     /// Called when the engine errors.
     ///
     /// - parameter reason: The reason the engine errored.
-    func engineDidError(reason: String)
+    /// - parameter error:  The underlying NSError if available, otherwise nil. Forked
+    ///                     addition (v15.2.0-ptr) so transport-level errors that the
+    ///                     upstream lib flattens to a localised string can carry their
+    ///                     domain/code (NSURLErrorDomain, NSPOSIXErrorDomain, …) all
+    ///                     the way to client-side `on("error")` handlers.
+    func engineDidError(reason: String, error: NSError?)
 
     /// Called when the engine closes.
     ///

@@ -505,7 +505,7 @@ class TestEngine : SocketEngineSpec {
         client?.engineDidOpen(reason: "Connect")
     }
 
-    func didError(reason: String) { }
+    func didError(reason: String, error: Error?) { }
     func disconnect(reason: String) { }
     func doFastUpgrade() { }
     func flushWaitingForPostToWebSocket() { }

@@ -133,7 +133,7 @@ extension SocketEnginePollable {
                 }
 
                 if this.polling {
-                    this.didError(reason: err?.localizedDescription ?? "Error")
+                    this.didError(reason: err?.localizedDescription ?? "Error", error: err)
                 }
 
                 return
@@ -179,7 +179,7 @@ extension SocketEnginePollable {
                 }
 
                 if this.polling {
-                    this.didError(reason: err?.localizedDescription ?? "Error")
+                    this.didError(reason: err?.localizedDescription ?? "Error", error: err)
                 }
 
                 return

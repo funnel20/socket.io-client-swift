@@ -190,9 +190,9 @@ open class SocketEngine : NSObject, URLSessionDelegate, SocketEnginePollable, So
              2: Bad handshake request
              3: Bad request
              */
-            didError(reason: error)
+            didError(reason: error, error: nil)
         } catch {
-            client?.engineDidError(reason: "Got unknown error from server \(msg)")
+            client?.engineDidError(reason: "Got unknown error from server \(msg)", error: nil)
         }
     }
 
@@ -329,9 +329,9 @@ open class SocketEngine : NSObject, URLSessionDelegate, SocketEnginePollable, So
     }
 
     /// Called when an error happens during execution. Causes a disconnection.
-    open func didError(reason: String) {
+    open func didError(reason: String, error: Error?) {
         DefaultSocketLogger.Logger.error("\(reason)", type: SocketEngine.logType)
-        client?.engineDidError(reason: reason)
+        client?.engineDidError(reason: reason, error: error as NSError?)
         disconnect(reason: reason)
     }
 
@@ -430,13 +430,13 @@ open class SocketEngine : NSObject, URLSessionDelegate, SocketEnginePollable, So
 
     private func handleOpen(openData: String) {
         guard let json = try? openData.toDictionary() else {
-            didError(reason: "Error parsing open packet")
+            didError(reason: "Error parsing open packet", error: nil)
 
             return
         }
 
         guard let sid = json["sid"] as? String else {
-            didError(reason: "Open packet contained no sid")
+            didError(reason: "Open packet contained no sid", error: nil)
 
             return
         }
@@ -680,9 +680,9 @@ open class SocketEngine : NSObject, URLSessionDelegate, SocketEnginePollable, So
         polling = true
 
         if let error = error as? WSError {
-            didError(reason: "\(error.message). code=\(error.code), type=\(error.type)")
-        } else if let reason = error?.localizedDescription {
-            didError(reason: reason)
+            didError(reason: "\(error.message). code=\(error.code), type=\(error.type)", error: error)
+        } else if let underlying = error {
+            didError(reason: underlying.localizedDescription, error: underlying)
         } else {
             client?.engineDidClose(reason: "Socket Disconnected")
         }
@@ -702,6 +702,6 @@ extension SocketEngine {
     public func URLSession(session: URLSession, didBecomeInvalidWithError error: NSError?) {
         DefaultSocketLogger.Logger.error("Engine URLSession became invalid", type: "SocketEngine")
 
-        didError(reason: "Engine URLSession became invalid")
+        didError(reason: "Engine URLSession became invalid", error: error)
     }
 }
